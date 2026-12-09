@@ -126,6 +126,14 @@ internal static class CopyController
 
         if (piece is null)
         {
+            // A copy would keep spawning creatures, or summoning bosses, wherever it's placed. The
+            // spawners in the catalog's Spawners tab are found above and copy like any piece.
+            if (IsSpawnerOrAltar(target))
+            {
+                player.Message(MessageHud.MessageType.Center, "Creature spawners and altars can't be copied.");
+                return false;
+            }
+
             var isHost = ZNet.instance is not null && ZNet.instance.IsServer();
             if (!isHost && pieces.FindToolFor(source) is { } neededTool)
             {
@@ -205,16 +213,13 @@ internal static class CopyController
             return "That can't be copied.";
         }
 
-        // A copy would keep spawning creatures, or summoning bosses, wherever it's placed.
-        if (target.GetComponentInChildren<SpawnArea>(includeInactive: true) != null ||
-            target.GetComponentInChildren<CreatureSpawner>(includeInactive: true) != null ||
-            target.GetComponentInChildren<OfferingBowl>(includeInactive: true) != null)
-        {
-            return "Creature spawners and altars can't be copied.";
-        }
-
         return null;
     }
+
+    private static bool IsSpawnerOrAltar(ZNetView target) =>
+        target.GetComponentInChildren<SpawnArea>(includeInactive: true) != null ||
+        target.GetComponentInChildren<CreatureSpawner>(includeInactive: true) != null ||
+        target.GetComponentInChildren<OfferingBowl>(includeInactive: true) != null;
 
     private static BuildTool? ToolFor(PieceTable table) =>
         ((BuildTool[])Enum.GetValues(typeof(BuildTool)))

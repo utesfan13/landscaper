@@ -1,8 +1,12 @@
 # Landscaper
 
+*A Valheim building and decoration mod for creative players: scale, paint and place world objects anywhere.*
+
 I built this mod for my wife and our love of creating cozy spaces in this game. The mod adds hundreds of Valheim's own trees, rocks, plants, ruins, props and decorations as buildable pieces, and each piece can be resized, tinted, tilted and nudged during placement.
 
-![A cabin furnished and decorated with Landscaper pieces](https://raw.githubusercontent.com/utesfan13/landscaper/main/docs/images/cabin-interior.jpg)
+**Great for:** cozy cabins and interiors, gardens and farms, landscaping around your base, ponds, ruins and set dressing, and screenshot or roleplay builds. Pieces include Dvergr props, Jotun statues, Ashlands arches and gates, trader camps, Mistlands plants and much more.
+
+![A Valheim cabin furnished and decorated with Landscaper pieces](https://raw.githubusercontent.com/utesfan13/landscaper/main/docs/images/cabin-interior.jpg)
 
 ## Features
 

@@ -86,8 +86,13 @@ public sealed partial class DecorativePieceManager
                     prefab.AddComponent<LandscaperTint>();
                 }
 
-                var size = TryGetModelBounds(prefab, out var bounds) ? Vector3.Scale(bounds.size, prefab.transform.localScale) : Vector3.one;
+                var hasBounds = TryGetModelBounds(prefab, out var bounds);
+                var size = hasBounds ? Vector3.Scale(bounds.size, prefab.transform.localScale) : Vector3.one;
                 _vanillaSizes[prefab.name] = Mathf.Max(size.x, size.y, size.z);
+                if (hasBounds)
+                {
+                    SnapPoints.AddToVanilla(prefab, bounds, tool);
+                }
                 _adjustableVanilla.Add(prefab);
             }
         }
@@ -95,15 +100,15 @@ public sealed partial class DecorativePieceManager
         return _adjustableVanilla.Count;
     }
 
+    /// <summary>Whether a prefab is a piece in a vanilla tool's menu, a real vanilla build piece.</summary>
+    private bool IsVanillaBuildPiece(string prefabName) => _vanillaInMenus.Values.Any(inMenu => inMenu.Contains(prefabName));
+
     /// <summary>
     /// Whether a catalog entry is just a vanilla piece already in its tool's menu, which is adjustable
     /// itself now, so the entry isn't registered and its saved name loads as the vanilla piece.
     /// Scaled variants, furniture made functional, and pieces the menu doesn't list (such as the turf
     /// roofs and out-of-season festive pieces) are still Landscaper pieces.
     /// </summary>
-    /// <summary>Whether a prefab is a piece in a vanilla tool's menu, a real vanilla build piece.</summary>
-    private bool IsVanillaBuildPiece(string prefabName) => _vanillaInMenus.Values.Any(inMenu => inMenu.Contains(prefabName));
-
     private bool DuplicatesVanillaPiece(DecorativePieceDefinition definition) =>
         definition.Scale == Vector3.one && definition.FunctionFrom is null && definition.DisplayItem is null && !definition.OnWater &&
         definition.Variant is null &&

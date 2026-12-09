@@ -83,6 +83,9 @@ internal static class SavedPieces
             zdo.SetPrefab(gameHash);
         }
 
+        // Saved as a portal, it has to be on the game's portal list to link (see AncientPortal).
+        AncientPortal.Register(zdo);
+
         // A forever sapling or seedling is saved as the growing one, which a game without Landscaper
         // grows once enough time has passed since it was planted. Saved as planted in the far future,
         // it counts as just planted for good, so it never grows (and always looks healthy).

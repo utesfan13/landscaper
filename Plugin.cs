@@ -17,7 +17,7 @@ public sealed class Plugin : BaseUnityPlugin
 {
     public const string ModGuid = "utesfan13.landscaper";
     public const string ModName = "Landscaper";
-    public const string ModVersion = "0.24.0";
+    public const string ModVersion = "0.25.0";
 
     internal static ManualLogSource Log = null!;
     /// <summary>Reads the General.Enabled setting: off hides the pieces and turns off the controls.</summary>
@@ -56,9 +56,18 @@ public sealed class Plugin : BaseUnityPlugin
                    "in dungeons, ...), and Hoe and Cultivator pieces on floors and objects as well as the ground. Overlapping a player or creature and other players' wards still block placing."));
         PlacementRules.IgnoreRules = () => ignorePlacementRules.Value;
         var snapPoints = Config.Bind("Placement", "SnapPoints", true,
-            "Give Landscaper's Hammer pieces snap points at the corners of their shape, so they snap to each other and to building " +
-            "pieces like vanilla pieces do (hold Shift, the game's alternate place key, to place without snapping). Takes effect on restart.");
+            "Give Hammer pieces that have no snap points of their own (Landscaper's, and vanilla ones like rugs and tables) snap points at the " +
+            "corners of their shape, so they snap to each other and to building pieces like vanilla pieces do. Walls get them along their " +
+            "middle and floors on top, as vanilla walls and floors do. Other pieces without their own (Hoe and Cultivator pieces, statues, item displays, " +
+            "small items) get points you can only pick with the game's snap point choice (Tab): the picked one goes at the cursor and snaps to " +
+            "building pieces, but they don't snap by themselves. Pieces snap however they're turned or tilted. The game's alternate place key " +
+            "(Shift) places without snapping only when it isn't also Landscaper's Offset.SideModifier (which is Shift by default). " +
+            "Takes effect on restart.");
         SnapPoints.Enabled = () => snapPoints.Value;
+        var spawners = Config.Bind("Spawners", "Enabled", true,
+            Synced("Placed creature spawners (the Hammer's Spawners tab) spawn creatures near players, like the ones in the world. " +
+                   "Off keeps them as decoration; spawners that came with the world are unaffected."));
+        CreatureSpawners.Enabled = () => spawners.Value;
         var cultivator = Config.Bind("Tools", "CultivatorDecorEnabled", true, Synced("List decorative pieces in the Cultivator menu."));
         var hoe = Config.Bind("Tools", "HoeDecorEnabled", true, Synced("List decorative pieces in the Hoe menu."));
         var hammer = Config.Bind("Tools", "HammerDecorEnabled", true, Synced("List decorative pieces in the Hammer menu."));

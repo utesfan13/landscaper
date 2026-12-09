@@ -511,7 +511,7 @@ public sealed partial class DecorativePieceManager
             LiftGates.Prepare(clone, definition.PrefabName, modelBounds, definition.LiftGate);
         }
 
-        if (hasModelBounds && SnapPoints.Wanted(definition))
+        if (hasModelBounds)
         {
             SnapPoints.Add(clone, modelBounds, definition);
         }

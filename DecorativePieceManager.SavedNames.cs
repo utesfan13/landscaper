@@ -12,7 +12,7 @@ namespace Landscaper;
 public sealed partial class DecorativePieceManager
 {
     /// <summary>Other saved names mapped to registered pieces, by name hash; see RegisterAliases.</summary>
-    private readonly Dictionary<int, string> _aliases = new();
+    private readonly Dictionary<int, (string Name, GameObject Prefab)> _aliases = new();
 
     /// <summary>A plain entry, for the names Landscaper copies of vanilla pieces were saved under.</summary>
     private static readonly DecorativePieceDefinition PlainDefinition = new();
@@ -29,12 +29,19 @@ public sealed partial class DecorativePieceManager
     /// <summary>How many other saved names are mapped to registered pieces.</summary>
     public int AliasCount => _aliases.Count;
 
+    /// <summary>The piece a saved name hash is an alias for, or null.</summary>
+    public GameObject? AliasFor(int hash) => _aliases.TryGetValue(hash, out var alias) && alias.Prefab != null ? alias.Prefab : null;
+
     /// <summary>
     /// A placed piece is saved under its prefab's name, and a host deletes saved objects whose prefab
     /// is missing. The name includes the tool, so moving a piece to another tool would lose every
     /// copy placed with the old one. So each piece is also registered under its name for the other
     /// tools, and under any former names from the catalog, unless another piece has that name. Copies
     /// placed under those names load as this piece. Runs whenever the world's prefabs are set up.
+    /// The aliases are kept here, not in the game's prefab list, and the game finds them through
+    /// <see cref="AliasLookupPatch"/> when a name isn't a prefab of its own. In the game's list they
+    /// were extra names for the same objects, which broke mods that index it by object name (Expand
+    /// World: "An item with the same key has already been added").
     /// </summary>
     private void RegisterAliases()
     {
@@ -60,10 +67,9 @@ public sealed partial class DecorativePieceManager
             foreach (var name in names)
             {
                 var hash = name.GetStableHashCode();
-                if (!named.ContainsKey(hash))
+                if (!named.ContainsKey(hash) && !_aliases.ContainsKey(hash))
                 {
-                    named[hash] = piece.Clone;
-                    _aliases[hash] = name;
+                    _aliases[hash] = (name, piece.Clone);
                 }
             }
         }
@@ -76,10 +82,9 @@ public sealed partial class DecorativePieceManager
             {
                 var name = GetCloneName(prefab.name, PlainDefinition, tool);
                 var hash = name.GetStableHashCode();
-                if (!named.ContainsKey(hash))
+                if (!named.ContainsKey(hash) && !_aliases.ContainsKey(hash))
                 {
-                    named[hash] = prefab;
-                    _aliases[hash] = name;
+                    _aliases[hash] = (name, prefab);
                 }
             }
         }
@@ -88,11 +93,7 @@ public sealed partial class DecorativePieceManager
     /// <summary>Frees a name taken by an alias, so a piece registered under it now can have it.</summary>
     private void ReleaseAlias(string cloneName)
     {
-        var hash = cloneName.GetStableHashCode();
-        if (_aliases.Remove(hash) && ZNetScene.instance != null)
-        {
-            NamedPrefabs(ZNetScene.instance).Remove(hash);
-        }
+        _aliases.Remove(cloneName.GetStableHashCode());
     }
 
     /// <summary>
@@ -143,5 +144,34 @@ public sealed partial class DecorativePieceManager
 
         PrefabManager.Instance.RegisterToZNetScene(prefab);
         _log.LogWarning($"Keeping placed '{cloneName}' pieces as invisible stand-ins because {reason}; they come back once it registers again.");
+    }
+
+    /// <summary>
+    /// Finds aliases (see RegisterAliases) for names that aren't prefabs of their own, so copies
+    /// placed under them load, and a host doesn't delete them as unknown objects (it checks with
+    /// GetPrefab too). Real prefabs always come first.
+    /// </summary>
+    [HarmonyPatch]
+    private static class AliasLookupPatch
+    {
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ZNetScene), nameof(ZNetScene.GetPrefab), typeof(int))]
+        private static void GetPrefab(int hash, ref GameObject? __result)
+        {
+            if (__result == null && Plugin.Pieces?.AliasFor(hash) is { } alias)
+            {
+                __result = alias;
+            }
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ZNetScene), nameof(ZNetScene.HasPrefab), typeof(int))]
+        private static void HasPrefab(int hash, ref bool __result)
+        {
+            if (!__result && Plugin.Pieces?.AliasFor(hash) is not null)
+            {
+                __result = true;
+            }
+        }
     }
 }

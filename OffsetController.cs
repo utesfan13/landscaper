@@ -38,6 +38,14 @@ internal static class OffsetController
     /// <summary>A copied object's up/down nudge, kept for the piece selected by the copy.</summary>
     private static float? _copiedHeight;
 
+    /// <summary>
+    /// Whether a tilt/move modifier is held. The sideways modifier is Shift by default, which is also
+    /// the game's key for placing without snapping; pieces keep snapping while it's held, so they
+    /// snap however they were turned (see ScaleController). Binding SideModifier to another key gives
+    /// Shift back its place-without-snapping use.
+    /// </summary>
+    public static bool Adjusting => AxisHeld() is not null;
+
     /// <summary>Whether scrolling with a modifier moves the piece rather than tilting it.</summary>
     private static bool _moveMode;
 
@@ -46,7 +54,8 @@ internal static class OffsetController
         _upModifier = config.Bind("Offset", "UpDownModifier", KeyCode.LeftAlt,
             "Hold and scroll to raise or lower the piece being placed. Either side of the keyboard works.");
         _sideModifier = config.Bind("Offset", "SideModifier", KeyCode.LeftShift,
-            "Hold and scroll to move the piece being placed left or right. Either side of the keyboard works.");
+            "Hold and scroll to move the piece being placed left or right (or, in rotate mode, tilt it sideways). Either side of the keyboard works. " +
+            "Pieces keep snapping while it's held; with Shift, that takes over the game's Shift to place without snapping, so bind another key here to keep that.");
         _step = config.Bind("Offset", "Step", 0.1f,
             new ConfigDescription("Meters per scroll step.", new AcceptableValueRange<float>(0.01f, 1f)));
         _modeKey = config.Bind("Offset", "ModeKey", KeyCode.Slash,

@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.25.0
+- Spawners (new Hammer tab): working creature spawners that spawn their creatures near players like
+  the ones in the world: the evil bone piles (skeletons), the body pile (draugr), the Greydwarf nest,
+  and the Ashlands' Effigy of Malice and Monuments of Torment (the charred and twitchers). Each costs
+  a trophy of what it spawns; breaking one gives back its cost, not its loot. The new
+  Spawners.Enabled setting (synced from the server) keeps placed ones as decoration instead.
+- Black marble pieces the game has but the Hammer doesn't list, in Building Structures: the 8x8
+  floor, the spiked block, the 1x4 pillar, slope blocks, curved stairs, tile floors and walls, bronze
+  heads and the infested pieces from the mines. They cost what the vanilla pieces do.
+- The Ancient Stone Portal (Ruins): the game's old white stone portal with its blue glow, working
+  like the wooden portal.
+- The Forge of Potential (Workshop Props), working; the Dvergr demister and large demister (Dvergr),
+  working and costing wisps; and a giant glowing red crystal from the Mistlands (Hoe, Natural Props).
+- Objects copied onto the Hammer's Copied tab get corner snap points like catalog pieces, so copied
+  building pieces line up with each other and with vanilla pieces.
+- Vanilla Hammer pieces that come without snap points (rugs, tables, banners and the like) get them
+  too; small ones stay free to place.
+- Wall-like pieces get their snap points along their middle and floor-like ones on top, as vanilla
+  walls and floors have them, instead of on both faces. Snap points follow a piece's solid shape
+  rather than its trim, so walls with posts sticking out (the Dvergr walls) line up end to end.
+- Tilted pieces snap properly: the tilt used to be added after snapping, which pulled the snapped
+  corner away from the point it snapped to. Pieces also keep snapping while Shift is held, so they
+  snap however they were turned, tilted sideways or spun. Shift is Landscaper's sideways modifier as
+  well as the game's place-without-snapping key; bind Offset.SideModifier to another key to place
+  without snapping with Shift again.
+- Tilting turns a piece around the point you're aiming at rather than its own base, so the part under
+  the cursor stays there and tilted pieces (tall walls especially) snap as easily as upright ones.
+- A snap point chosen with the game's snap point choice (Tab) sits right at the cursor on resized and
+  tilted pieces too; the game placed it as if the piece were normal size and upright.
+- Everything else without snap points (Hoe and Cultivator pieces, statues, item displays, small
+  vanilla items) gets corner points to choose with Tab, to put a corner or the base of a rock or tree
+  exactly where you aim, or snap it to a building piece. They don't snap by themselves, and nothing
+  snaps to them, so trees and rocks don't grab each other.
+- Spawners in the catalog can be copied with the copy shortcut; other creature spawners still can't.
+- Fixed a startup error with Expand World ("An item with the same key has already been added"),
+  which also kept Seasons from starting: the other names placed pieces load under are no longer
+  added to the game's prefab list (issue #26).
+
 ## 0.24.0
 - Trader Camps (new Hammer tab): the camps of the three traders, piece by piece. They're part of
   the camps themselves rather than objects of their own, so like ground cover they're deleted from

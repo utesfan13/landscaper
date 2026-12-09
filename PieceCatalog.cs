@@ -472,9 +472,10 @@ public static class PieceCatalog
 
         // Found by going through every networked object in the game (0.23.0): what's placeable without
         // bringing gameplay along. Left out: boss stones (guardian powers), offering altars, turrets,
-        // traps and the ballista, working demisters and shield generators, the Dvergr guardstone (a
-        // ward), Leviathans (dive when hit), seeker eggs (hatch), falling rubble, lava bombs, boss
-        // arena objects, NPCs and portals. Vanilla build pieces among these are skipped automatically.
+        // traps and the ballista, shield generators, the Dvergr guardstone (a ward), Leviathans (dive
+        // when hit), seeker eggs (hatch), falling rubble, lava bombs, boss arena objects and NPCs.
+        // Vanilla build pieces among these are skipped automatically. Working demisters, the old
+        // portal and creature spawners were added later, with costs to match (see the end of the list).
         new(BuildTool.Hammer, "Chests",
             E("Meadows Chest", "TreasureChest_meadows"), E("Meadows Chest 2", "TreasureChest_meadows_01"), E("Meadows Chest 3", "TreasureChest_meadows_02"),
             E("Black Forest Chest", "TreasureChest_blackforest"), E("Forest Crypt Chest", "TreasureChest_forestcrypt"), E("Burial Chamber Chest", "TreasureChest_fCrypt"),
@@ -629,6 +630,54 @@ public static class PieceCatalog
 
         new(BuildTool.Hoe, "Rocks",
             E("Hard Rock", "Placeable_HardRock"), E("Stone Block", "Placeable_Stone"), E("Big Boulder 1", "placeable_bigrock_01"),
-            E("Big Boulder 2", "placeable_bigrock_02"))
+            E("Big Boulder 2", "placeable_bigrock_02")),
+
+        // Black marble pieces the game ships as build pieces but leaves out of the Hammer's menu: the
+        // ones Dvergr towns and the infested mines are built from. They're vanilla pieces, so they keep
+        // their vanilla cost, station and snap points (the pillars, which have none, get Landscaper's).
+        new(BuildTool.Hammer, "Building Structures",
+            E("Black Marble Floor 8x8", "blackmarble_floor_large", "A huge black marble slab, 8 by 8 meters."),
+            E("Spiked Black Marble Block", "blackmarble_2x2_enforced", "A black marble block reinforced with metal spikes."),
+            E("Black Marble Block 2x2x1", "blackmarble_2x2x1"),
+            E("Black Marble Pillar 1x4", "blackmarble_column_3", "A tall black marble pillar, 2 by 8 meters."),
+            E("Black Marble Slope Block", "blackmarble_slope_1x2"), E("Inverted Black Marble Slope Block", "blackmarble_slope_inverted_1x2"),
+            E("Curved Black Marble Stair", "blackmarble_stair_corner"), E("Curved Black Marble Stair (Left)", "blackmarble_stair_corner_left"),
+            E("Black Marble Base 2", "blackmarble_base_2"), E("Black Marble Edge 2", "blackmarble_out_2"),
+            E("Black Marble Tile Floor 1x1", "blackmarble_tile_floor_1x1"), E("Black Marble Tile Floor 2x2", "blackmarble_tile_floor_2x2"),
+            E("Black Marble Tile Wall 1x1", "blackmarble_tile_wall_1x1"), E("Black Marble Tile Wall 2x2", "blackmarble_tile_wall_2x2"),
+            E("Black Marble Tile Wall 2x4", "blackmarble_tile_wall_2x4"),
+            E("Bronze Head", "blackmarble_head01"), E("Bronze Head 2", "blackmarble_head02"),
+            E("Large Bronze Head", "blackmarble_head_big01"), E("Large Bronze Head 2", "blackmarble_head_big02"),
+            E("Infested Black Marble Pillar 1x4", "blackmarble_creep_4x1x1"), E("Infested Black Marble Block 4x2x1", "blackmarble_creep_4x2x1"),
+            E("Infested Black Marble Slope", "blackmarble_creep_slope_inverted_1x1x2"),
+            E("Infested Black Marble Slope 2x2", "blackmarble_creep_slope_inverted_2x2x1"),
+            E("Infested Black Marble Stair", "blackmarble_creep_stair")),
+
+        // Working pieces, with a cost to match what they do (see BuildCosts.FixedCosts). The ancient
+        // portal is the game's old stone portal: it works like the wooden one, ore and all kept out.
+        new(BuildTool.Hammer, "Ruins",
+            E("Ancient Stone Portal", "portal", "The old white stone portal with a blue glow. Works like the wooden portal.")),
+
+        new(BuildTool.Hammer, "Workshop Props",
+            E("Forge of Potential", "UpgradeStation", "The Deep North's Forge of Potential, working.")),
+
+        new(BuildTool.Hammer, "Dvergr",
+            E("Dvergr Demister", "dverger_demister", "A working Dvergr mist disperser."),
+            E("Large Dvergr Demister", "dverger_demister_large", "The large Dvergr mist disperser, clearing a wide area.")),
+
+        new(BuildTool.Hoe, "Natural Props",
+            E("Giant Red Crystal", "flying_core", "A massive glowing red crystal from the Mistlands.")),
+
+        // Working creature spawners: they spawn their creatures near players, like the ones in the
+        // world, unless the Spawners.Enabled setting is off (see CreatureSpawners). Each costs a
+        // trophy of what it spawns, and breaking one gives back its cost, not its loot.
+        new(BuildTool.Hammer, "Spawners",
+            E("Evil Bone Pile", "BonePileSpawner", "Spawns skeletons."),
+            E("Swamp Evil Bone Pile", "BonePileSpawner_swamp", "Spawns skeletons of the swamp."),
+            E("Body Pile", "Spawner_DraugrPile", "Spawns draugr."),
+            E("Greydwarf Nest", "Spawner_GreydwarfNest", "Spawns greydwarfs."),
+            E("Effigy of Malice", "Spawner_CharredCross", "Spawns the charred."),
+            E("Monument of Torment", "Spawner_CharredStone", "Spawns twitchers and the charred."),
+            E("Elite Monument of Torment", "Spawner_CharredStone_Elite", "Spawns twitchers and the charred, warriors among them."))
     };
 }
