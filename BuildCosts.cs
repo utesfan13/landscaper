@@ -368,6 +368,21 @@ internal static class BuildCosts
         ["Pickable_DvergerThing"] = new[] { ("Bronze", 1) },
         // Whole statues, not the size of a broken half.
         ["StatueFreya"] = new[] { (Stone, 6) }, ["StatueThor"] = new[] { (Stone, 6) },
+        // Working pieces cost what they're worth, not their size. Demisters take wisps, like the
+        // vanilla wisp torch; the Forge of Potential is a Deep North workshop.
+        ["dverger_demister"] = new[] { ("Wisp", 1), ("BlackMarble", 4) },
+        ["dverger_demister_large"] = new[] { ("Wisp", 3), ("BlackMarble", 10) },
+        ["UpgradeStation"] = new[] { (Stone, 20), (Iron, 10), ("Frostwood", 10) },
+        ["flying_core"] = new[] { ("Crystal", 8) },
+        // Creature spawners: a trophy of what they spawn, and what they're made of. The Greydwarf
+        // nest takes the ancient seed it drops, so building and breaking one gives nothing extra.
+        ["BonePileSpawner"] = new[] { (Bone, 10), ("TrophySkeleton", 1) },
+        ["BonePileSpawner_swamp"] = new[] { (Bone, 10), ("TrophySkeletonPoison", 1) },
+        ["Spawner_DraugrPile"] = new[] { (Bone, 10), ("TrophyDraugr", 1) },
+        ["Spawner_GreydwarfNest"] = new[] { (Wood, 10), ("AncientSeed", 1), ("TrophyGreydwarf", 1) },
+        ["Spawner_CharredCross"] = new[] { ("Blackwood", 10), ("CharredBone", 5), ("TrophyCharredMelee", 1) },
+        ["Spawner_CharredStone"] = new[] { (Grausten, 10), ("CharredBone", 5), ("TrophyCharredMelee", 1) },
+        ["Spawner_CharredStone_Elite"] = new[] { (Grausten, 20), ("CharredBone", 10), ("TrophyCharredMelee", 1) },
         // The Bog Witch's camp: the hut is a whole building; the rest goes by size (Swamp wood).
         ["LandscaperLocation_BogWitch_Hut"] = new[] { ("ElderBark", 30), ("Wood", 20) },
         ["LandscaperLocation_BogWitch_Thistles"] = new[] { ("Thistle", 5) }, ["LandscaperLocation_BogWitch_Leech"] = new[] { ("Bloodbag", 2) },

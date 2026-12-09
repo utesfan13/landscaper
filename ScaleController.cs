@@ -221,6 +221,8 @@ internal static class ScaleController
             }
 
             _ghost = ___m_placementGhost;
+            var tiltedForSnapping = _ghost != null && ReferenceEquals(_tiltedForSnapping, _ghost);
+            _tiltedForSnapping = null;
 
             // Each newly selected piece starts at normal size and colour, including when switching
             // back to a piece that was changed earlier. The ghost is named after the selected prefab.
@@ -270,6 +272,11 @@ internal static class ScaleController
             // and adding to it every frame would pile up.
             if (ghost.activeSelf)
             {
+                if (!tiltedForSnapping)
+                {
+                    Orient(__instance, ghost.transform);
+                }
+
                 // Landscaper water pieces (lily pads) rest on the surface: the aim ray finds a pond's
                 // collider 2 m below it, and the sea's surface moves with the waves.
                 if (ghost.TryGetComponent<WaterFloat>(out _) && WaterFloat.SurfaceAt(ghost.transform.position) is { } surface)
@@ -279,8 +286,16 @@ internal static class ScaleController
                     ghost.transform.position = position;
                 }
 
+                // The game skips snapping while Shift is held, but Shift is also a tilt/move modifier:
+                // keep snapping, so a piece snaps however it was turned. Already tilted, above.
+                if (OffsetController.Adjusting && ZInput.GetButton("AltPlace"))
+                {
+                    _tiltedForSnapping = ghost;
+                    SnapLikeTheGame(__instance, ghost);
+                    _tiltedForSnapping = null;
+                }
+
                 ghost.transform.position += OffsetController.WorldOffset;
-                ghost.transform.rotation *= OffsetController.Rotation;
             }
 
             // Valheim clears the ghost's colour every frame and turns it red when placement is invalid;
@@ -291,6 +306,137 @@ internal static class ScaleController
             {
                 MaterialMan.instance.SetValue(ghost, ColorId, tint.Value);
             }
+        }
+    }
+
+    private delegate bool FindClosestSnapPointsCall(Player player, Transform ghost, float maxSnapDistance, out Transform a, out Transform b, List<Piece> pieces);
+
+    private static readonly FindClosestSnapPointsCall FindClosestSnapPoints =
+        AccessTools.MethodDelegate<FindClosestSnapPointsCall>(AccessTools.Method(typeof(Player), "FindClosestSnapPoints"));
+
+    private static readonly Func<Player, Vector3, Quaternion, string, List<Piece>, bool, bool> IsOverlappingOtherPiece =
+        AccessTools.MethodDelegate<Func<Player, Vector3, Quaternion, string, List<Piece>, bool, bool>>(
+            AccessTools.Method(typeof(Player), "IsOverlappingOtherPiece"));
+
+    private static readonly AccessTools.FieldRef<Player, List<Piece>> TempPieces = AccessTools.FieldRefAccess<Player, List<Piece>>("m_tempPieces");
+
+    /// <summary>Snaps the ghost the way the game's UpdatePlacementGhost does when the alternate place key isn't held.</summary>
+    private static void SnapLikeTheGame(Player player, GameObject ghost)
+    {
+        var pieces = TempPieces(player);
+        pieces.Clear();
+        if (FindClosestSnapPoints(player, ghost.transform, 0.5f, out var a, out var b, pieces))
+        {
+            var position = b.position - (a.position - ghost.transform.position);
+            var piece = ghost.GetComponent<Piece>();
+            if (!IsOverlappingOtherPiece(player, position, ghost.transform.rotation, ghost.name, pieces, piece != null && piece.m_allowRotatedOverlap))
+            {
+                ghost.transform.position = position;
+            }
+        }
+    }
+
+    private static readonly AccessTools.FieldRef<Player, GameObject?> PlacementMarker =
+        AccessTools.FieldRefAccess<Player, GameObject?>("m_placementMarkerInstance");
+
+    /// <summary>
+    /// Adds the tilt to the ghost, turning it around the point being aimed at. The game has just put
+    /// the ghost so that it touches that point, which can be anywhere on it (high up a wall, say);
+    /// turned around its own origin instead, the part under the cursor swung away from it, by metres
+    /// on a tall piece, and its corners rarely came near enough to anything to snap. The game moves
+    /// its placement marker to the aimed point every update the ghost is shown.
+    /// </summary>
+    private static void Tilt(Player player, Transform ghost)
+    {
+        var tilt = OffsetController.Rotation;
+        if (tilt == Quaternion.identity)
+        {
+            return;
+        }
+
+        var before = ghost.rotation;
+        var after = before * tilt;
+        var pivot = PlacementMarker(player) is { } marker ? marker.transform.position : ghost.position;
+        ghost.SetPositionAndRotation(pivot + after * Quaternion.Inverse(before) * (ghost.position - pivot), after);
+    }
+
+    private static readonly AccessTools.FieldRef<Player, int> ManualSnapPoint = AccessTools.FieldRefAccess<Player, int>("m_manualSnapPoint");
+
+    private static readonly List<Transform> GhostSnapPoints = new();
+
+    /// <summary>The ghost's snap point chosen with the game's snap point choice (Tab), or null on automatic.</summary>
+    private static Transform? ChosenSnapPoint(Player player, Transform ghost)
+    {
+        var index = ManualSnapPoint(player);
+        if (index < 0 || !ghost.TryGetComponent<Piece>(out var piece))
+        {
+            return null;
+        }
+
+        GhostSnapPoints.Clear();
+        piece.GetSnapPoints(GhostSnapPoints);
+        return index < GhostSnapPoints.Count ? GhostSnapPoints[index] : null;
+    }
+
+    /// <summary>
+    /// Tilts the ghost (see Tilt), then puts a chosen snap point exactly at the cursor. The game puts
+    /// it there from the point's place on the piece at normal size and untilted, so on a resized or
+    /// tilted piece it landed off to one side.
+    /// </summary>
+    private static void Orient(Player player, Transform ghost)
+    {
+        Tilt(player, ghost);
+        if (ChosenSnapPoint(player, ghost) is { } chosen && PlacementMarker(player) is { } marker)
+        {
+            ghost.position += marker.transform.position - chosen.position;
+        }
+    }
+
+    /// <summary>The ghost the tilt was already applied to this update, for snapping (see TiltBeforeSnappingPatch).</summary>
+    private static GameObject? _tiltedForSnapping;
+
+    /// <summary>
+    /// Valheim snaps the ghost before the tilt is added, so tilting it afterwards pulled the snapped
+    /// corner off the point it snapped to. Orienting it (tilt, chosen snap point at the cursor) just
+    /// before the game looks for snap points makes it snap the piece as it'll be placed.
+    /// The game only looks when the ghost is shown and Shift (place without snapping) isn't held;
+    /// otherwise it's oriented afterwards as before. A piece with only choose-only snap points (see
+    /// SnapPoints) doesn't snap at all unless one is chosen; it's then oriented afterwards too, so
+    /// pieces placed their own way (statues, wall displays) are left as they were.
+    /// </summary>
+    [HarmonyPatch(typeof(Player), "FindClosestSnapPoints")]
+    private static class TiltBeforeSnappingPatch
+    {
+        private static bool Prefix(Player __instance, Transform ghost, ref Transform? a, ref Transform? b, ref bool __result)
+        {
+            if (__instance != Player.m_localPlayer || !ghost.gameObject.activeSelf || !ghost.TryGetComponent<Piece>(out var piece))
+            {
+                return true;
+            }
+
+            GhostSnapPoints.Clear();
+            piece.GetSnapPoints(GhostSnapPoints);
+            if (GhostSnapPoints.Count == 0)
+            {
+                return true;
+            }
+
+            if (ManualSnapPoint(__instance) < 0 && GhostSnapPoints.TrueForAll(SnapPoints.IsChooseOnly))
+            {
+                a = null;
+                b = null;
+                __result = false;
+                return false;
+            }
+
+            if (PlacementInput.IsAdjustable(ghost.gameObject) && !TerrainBrushes.IsBrush(ghost.gameObject) &&
+                !ReferenceEquals(_tiltedForSnapping, ghost.gameObject))
+            {
+                Orient(__instance, ghost);
+                _tiltedForSnapping = ghost.gameObject;
+            }
+
+            return true;
         }
     }
 
